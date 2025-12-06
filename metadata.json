@@ -1,0 +1,8 @@
+{
+  "name": "Cato VPN Indicator",
+  "description": "This extension lets the user connect, disconnect and check the status of the cato vpn",
+  "uuid": "cato-vpn-indicator@enrico.rosellini.protonmail.com",
+  "shell-version": ["49"],
+  "gettext-domain": "cato-vpn-indicator@enrico.rosellini.protonmail.com",
+  "version-name": "1.0.0"
+}

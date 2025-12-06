@@ -1,0 +1,30 @@
+/* Cato VPN Indicator Styles */
+
+.cato-vpn-disconnected {
+    color: #888888;
+}
+
+.cato-vpn-connecting {
+    color: #ff9800;
+}
+
+.cato-vpn-connected {
+    color: #4caf50;
+}
+
+.cato-vpn-error {
+    color: #f44336;
+}
+
+.cato-vpn-waiting {
+    color: #2196f3;
+}
+
+.cato-vpn-status-label {
+    font-weight: bold;
+}
+
+.cato-vpn-error-label {
+    color: #f44336;
+    font-size: 0.9em;
+}

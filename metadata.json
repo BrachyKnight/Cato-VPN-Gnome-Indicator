@@ -4,5 +4,5 @@
   "uuid": "cato-vpn-indicator@enrico.rosellini.protonmail.com",
   "shell-version": ["49"],
   "gettext-domain": "cato-vpn-indicator@enrico.rosellini.protonmail.com",
-  "version-name": "1.0.0"
+  "version-name": "1.0.1"
 }

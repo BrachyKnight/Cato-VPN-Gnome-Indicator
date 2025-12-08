@@ -16,6 +16,46 @@ const STATUS_CHECK_INTERVAL = 2; // seconds
 // If the daemon does not start within this time, switch to error state
 const MAX_DAEMON_WAIT_TIME = 30; // seconds
 
+type StateViewConfig = {
+    icon: ExtensionIcon;
+    label: () => string;
+    connect: boolean;
+    disconnect: boolean;
+};
+
+const STATE_VIEW_CONFIG: Record<VPNState, StateViewConfig> = {
+    [VPN_STATE.DISCONNECTED]: {
+        icon: 'cato-vpn-disconnected-symbolic',
+        label: () => _('Status: Disconnected'),
+        connect: true,
+        disconnect: false,
+    },
+    [VPN_STATE.CONNECTING]: {
+        icon: 'cato-vpn-connecting-symbolic',
+        label: () => _('Status: Connecting'),
+        connect: false,
+        disconnect: false,
+    },
+    [VPN_STATE.CONNECTED]: {
+        icon: 'cato-vpn-connected-symbolic',
+        label: () => _('Status: Connected'),
+        connect: false,
+        disconnect: true,
+    },
+    [VPN_STATE.ERROR]: {
+        icon: 'cato-vpn-error-symbolic',
+        label: () => _('Status: Error'),
+        connect: false,
+        disconnect: false,
+    },
+    [VPN_STATE.WAITING_DAEMON]: {
+        icon: 'cato-vpn-waiting-symbolic',
+        label: () => _('Status: Waiting for daemon'),
+        connect: false,
+        disconnect: false,
+    },
+};
+
 export class CatoVPNIndicator extends PanelMenu.Button {
     _state: VPNState = DEFAULT_VPN_STATE;
     _statusCheckTimeout: number | null = null;
@@ -44,6 +84,7 @@ export class CatoVPNIndicator extends PanelMenu.Button {
     _connectItem: PopupMenu.PopupMenuItem | null = null;
     _disconnectItem: PopupMenu.PopupMenuItem | null = null;
     _refreshItem: PopupMenu.PopupMenuItem | null = null;
+    _actionSeparator: PopupMenu.PopupSeparatorMenuItem | null = null;
 
     constructor(alignment?: St.Side, name?: string) {
         super(alignment ?? 0.0, name ?? _('Cato VPN Indicator'));
@@ -95,8 +136,9 @@ export class CatoVPNIndicator extends PanelMenu.Button {
         this._errorLabel.visible = false;
         menu.addMenuItem(this._errorLabel);
 
-        // Separator
-        menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        // Separator between status and actions
+        this._actionSeparator = new PopupMenu.PopupSeparatorMenuItem();
+        menu.addMenuItem(this._actionSeparator);
 
         // Connect button
         this._connectItem = new PopupMenu.PopupMenuItem(_('Connect'));
@@ -111,43 +153,41 @@ export class CatoVPNIndicator extends PanelMenu.Button {
             this._disconnect();
         });
         menu.addMenuItem(this._disconnectItem);
+
+        this._updateUI();
     }
 
     _updateUI() {
-        switch (this._state) {
-            case VPN_STATE.DISCONNECTED:
-                this._icon?.set_gicon(
-                    this._getIcon('cato-vpn-disconnected-symbolic'),
-                );
-                this._statusLabel?.label.set_text(_('Status: Disconnected'));
-                break;
-            case VPN_STATE.CONNECTING:
-                this._icon?.set_gicon(
-                    this._getIcon('cato-vpn-connecting-symbolic'),
-                );
-                this._statusLabel?.label.set_text(_('Status: Connecting'));
-                break;
+        const config =
+            STATE_VIEW_CONFIG[this._state] ||
+            STATE_VIEW_CONFIG[DEFAULT_VPN_STATE];
 
-            case VPN_STATE.CONNECTED:
-                this._icon?.set_gicon(
-                    this._getIcon('cato-vpn-connected-symbolic'),
-                );
-                this._statusLabel?.label.set_text(_('Status: Connected'));
-                break;
+        if (this._icon) {
+            this._icon.set_gicon(this._getIcon(config.icon));
+        }
 
-            case VPN_STATE.ERROR:
-                this._icon?.set_gicon(this._getIcon('cato-vpn-error-symbolic'));
-                this._statusLabel?.label.set_text(_('Status: Error'));
-                break;
+        this._statusLabel?.label.set_text(config.label());
 
-            case VPN_STATE.WAITING_DAEMON:
-                this._icon?.set_gicon(
-                    this._getIcon('cato-vpn-waiting-symbolic'),
-                );
-                this._statusLabel?.label.set_text(
-                    _('Status: Waiting for daemon'),
-                );
-                break;
+        if (this._connectItem) {
+            this._connectItem.visible = config.connect;
+        }
+
+        if (this._disconnectItem) {
+            this._disconnectItem.visible = config.disconnect;
+        }
+
+        if (this._actionSeparator) {
+            this._actionSeparator.visible = config.connect || config.disconnect;
+        }
+
+        if (this._errorLabel) {
+            const hasError =
+                this._state === VPN_STATE.ERROR &&
+                this._errorMessage.trim().length > 0;
+            this._errorLabel.visible = hasError;
+            if (hasError) {
+                this._errorLabel.label.set_text(this._errorMessage);
+            }
         }
     }
 

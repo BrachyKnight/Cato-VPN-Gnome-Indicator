@@ -17,18 +17,17 @@
     "translations:update": "./scripts/update-translations.sh"
   },
   "devDependencies": {
-    "@eslint/js": "^9.6.0",
-    "@girs/gjs": "^4.0.0-beta.5",
-    "@girs/gnome-shell": "^46.0.0-beta8",
-    "@types/eslint__js": "^8.42.3",
-    "esbuild": "^0.21.5",
-    "esbuild-plugin-tsc": "^0.4.0",
-    "eslint": "^8.57.0",
-    "globals": "^15.6.0",
-    "prettier": "^3.2.5",
+    "@eslint/js": "^9.39.1",
+    "@girs/gjs": "^4.0.0-beta.38",
+    "@girs/gnome-shell": "^49.1.0",
+    "esbuild": "^0.27.1",
+    "esbuild-plugin-tsc": "^0.5.0",
+    "eslint": "^9.39.1",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
     "prettier-plugin-organize-imports": "^4.3.0",
-    "prettier-plugin-packagejson": "^2.5.19",
-    "typescript": "^5.5.2",
-    "typescript-eslint": "^7.14.1"
+    "prettier-plugin-packagejson": "^2.5.20",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1"
   }
 }

@@ -54,7 +54,6 @@ export class CatoVPNIndicator extends PanelMenu.Button {
 
         // Create the icon
         this._icon = new St.Icon({
-            // @ts-expect-error - Gio.Icon compatibility
             gicon: this._getIcon('cato-vpn-disconnected-symbolic'),
             icon_size: 16,
         });
@@ -129,14 +128,12 @@ export class CatoVPNIndicator extends PanelMenu.Button {
         switch (this._state) {
             case VPN_STATE.DISCONNECTED:
                 this._icon?.set_gicon(
-                    // @ts-expect-error - Gio.Icon compatibility
                     this._getIcon('cato-vpn-disconnected-symbolic'),
                 );
                 this._statusLabel?.label.set_text(_('Status: Disconnected'));
                 break;
             case VPN_STATE.CONNECTING:
                 this._icon?.set_gicon(
-                    // @ts-expect-error - Gio.Icon compatibility
                     this._getIcon('cato-vpn-connecting-symbolic'),
                 );
                 this._statusLabel?.label.set_text(_('Status: Connecting'));
@@ -144,21 +141,18 @@ export class CatoVPNIndicator extends PanelMenu.Button {
 
             case VPN_STATE.CONNECTED:
                 this._icon?.set_gicon(
-                    // @ts-expect-error - Gio.Icon compatibility
                     this._getIcon('cato-vpn-connected-symbolic'),
                 );
                 this._statusLabel?.label.set_text(_('Status: Connected'));
                 break;
 
             case VPN_STATE.ERROR:
-                // @ts-expect-error - Gio.Icon compatibility
                 this._icon?.set_gicon(this._getIcon('cato-vpn-error-symbolic'));
                 this._statusLabel?.label.set_text(_('Status: Error'));
                 break;
 
             case VPN_STATE.WAITING_DAEMON:
                 this._icon?.set_gicon(
-                    // @ts-expect-error - Gio.Icon compatibility
                     this._getIcon('cato-vpn-waiting-symbolic'),
                 );
                 this._statusLabel?.label.set_text(
@@ -345,6 +339,7 @@ export class CatoVPNIndicator extends PanelMenu.Button {
             callback(false);
         }
     }
+
     // Run a single status check and resolve when complete. This avoids overlapping checks.
     _checkStatusOnce(): Promise<void> {
         return new Promise((resolve) => {
@@ -356,13 +351,24 @@ export class CatoVPNIndicator extends PanelMenu.Button {
 
             // Ensure daemon is running first
             if (!this._isDaemonRunning) {
-                this._state = VPN_STATE.WAITING_DAEMON;
-                this._updateUI();
+                const allowDaemonWaitState =
+                    this._state !== VPN_STATE.CONNECTING &&
+                    this._state !== VPN_STATE.CONNECTED;
+
+                if (allowDaemonWaitState) {
+                    this._state = VPN_STATE.WAITING_DAEMON;
+                    this._updateUI();
+                }
 
                 this._checkDaemonStatus((isActive) => {
                     if (isActive) {
-                        this._state = VPN_STATE.DISCONNECTED;
+                        if (this._state === VPN_STATE.WAITING_DAEMON) {
+                            this._state = VPN_STATE.DISCONNECTED;
+                        }
+                    } else if (allowDaemonWaitState) {
+                        this._state = VPN_STATE.WAITING_DAEMON;
                     }
+
                     this._updateUI();
                     resolve();
                 });
@@ -491,7 +497,7 @@ export class CatoVPNIndicator extends PanelMenu.Button {
         if (this._timeoutId) {
             try {
                 GLib.Source.remove(this._timeoutId);
-            } catch (e) {
+            } catch {
                 // ignore if already removed
             }
             this._timeoutId = null;

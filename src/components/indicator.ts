@@ -68,20 +68,9 @@ export class CatoVPNIndicator extends PanelMenu.Button {
 
     _getIcon(iconName: ExtensionIcon): Gio.Icon {
         const iconFullPath = `${this._iconPath}/${iconName}.svg`;
-        console.warn(`[Cato VPN] Loading icon: ${iconFullPath}`);
-        try {
-            const icon = Gio.icon_new_for_string(iconFullPath);
-            console.warn(`[Cato VPN] Successfully loaded icon: ${iconName}`);
+        const icon = Gio.icon_new_for_string(iconFullPath);
 
-            return icon;
-        } catch (e) {
-            console.warn(`[Cato VPN] Failed to load icon ${iconName}: ${e}`);
-            if (e instanceof Error) {
-                console.warn(`[Cato VPN] Exception: ${e.message}`);
-                console.warn(`[Cato VPN] Stack: ${e.stack}`);
-            }
-            throw e;
-        }
+        return icon;
     }
 
     _buildMenu() {
@@ -164,14 +153,11 @@ export class CatoVPNIndicator extends PanelMenu.Button {
 
     _connect() {
         this._manualIntervention = true;
-        console.warn('[Cato VPN] _connect() called');
         this._state = VPN_STATE.CONNECTING;
         this._updateUI();
         // Use Gio.Subprocess to start cato-sdp asynchronously and keep polling suspended
         this._stopStatusPolling();
         try {
-            console.warn('[Cato VPN] Starting cato-sdp process');
-
             const proc = Gio.Subprocess.new(
                 ['cato-sdp', 'start'],
                 Gio.SubprocessFlags.STDOUT_PIPE |
@@ -182,15 +168,8 @@ export class CatoVPNIndicator extends PanelMenu.Button {
                 try {
                     if (!proc)
                         throw new Error('Failed to start cato-sdp process');
-                    const [, stdout, stderr] =
-                        proc.communicate_utf8_finish(res);
+                    const [, , stderr] = proc.communicate_utf8_finish(res);
                     const exitStatus = proc.get_exit_status();
-
-                    console.warn(
-                        `[Cato VPN] cato-sdp start exit: ${exitStatus}`,
-                    );
-                    console.warn(`[Cato VPN] stdout: ${stdout}`);
-                    console.warn(`[Cato VPN] stderr: ${stderr}`);
 
                     if (exitStatus !== 0) {
                         this._state = VPN_STATE.ERROR;
@@ -207,9 +186,6 @@ export class CatoVPNIndicator extends PanelMenu.Button {
                     }
                 } catch (e) {
                     if (e instanceof Error) {
-                        console.warn(
-                            `[Cato VPN] Exception starting cato-sdp async: ${e.message}`,
-                        );
                         logError(e, 'Failed to start Cato VPN');
                         Main.notify(
                             _('Cato VPN'),
@@ -227,9 +203,6 @@ export class CatoVPNIndicator extends PanelMenu.Button {
             });
         } catch (e) {
             if (e instanceof Error) {
-                console.warn(
-                    `[Cato VPN] Exception starting cato-sdp: ${e.message}`,
-                );
                 logError(e, 'Failed to start Cato VPN');
                 Main.notify(_('Cato VPN'), _('Failed to start: ') + e.message);
                 this._errorMessage = e.message;
@@ -255,15 +228,8 @@ export class CatoVPNIndicator extends PanelMenu.Button {
                 try {
                     if (!proc)
                         throw new Error('Failed to start cato-sdp process');
-                    const [, stdout, stderr] =
-                        proc.communicate_utf8_finish(res);
+                    const [, , stderr] = proc.communicate_utf8_finish(res);
                     const exitStatus = proc.get_exit_status();
-
-                    console.warn(
-                        `[Cato VPN] cato-sdp stop exit: ${exitStatus}`,
-                    );
-                    console.warn(`[Cato VPN] stdout: ${stdout}`);
-                    console.warn(`[Cato VPN] stderr: ${stderr}`);
 
                     if (exitStatus !== 0) {
                         this._state = VPN_STATE.ERROR;
